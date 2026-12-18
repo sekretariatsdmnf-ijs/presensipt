@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konfirmasi Kehadiran</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Exo+2:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Poppins',sans-serif;color:#1e2a4a;background:linear-gradient(160deg,#cdefff 0%,#eef2ff 40%,#f6f8ff 100%);display:flex;flex-direction:column;align-items:center;padding:28px 16px}
+.logo{background:#fff;border:1px solid #d5e2fa;border-radius:22px;padding:12px 22px;margin-bottom:18px;box-shadow:0 10px 30px rgba(80,110,200,.15)}
+.logo img{display:block;height:56px;max-width:100%;width:auto}
+.badge{padding:6px 18px;border-radius:99px;background:#dbe8fb;border:1px solid #b9cdf3;font:600 12px 'Exo 2',sans-serif;letter-spacing:.2em;color:#2f6bff}
+h1{font:700 clamp(32px,7vw,54px) 'Exo 2',sans-serif;margin:18px 0 6px;background:linear-gradient(90deg,#10b8ff,#7a5cff);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
+.sub{color:#5d6b8a;font-size:14px;text-align:center;margin:0 0 24px}
+.card{width:100%;max-width:720px;background:#fff;border:1px solid #bcd0f5;border-radius:28px;padding:22px;box-shadow:0 20px 50px rgba(80,110,200,.15)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.box{border:1px solid #cfdcf6;border-radius:18px;padding:14px 16px;min-height:84px}
+.box small{display:block;font:600 11px 'Exo 2',sans-serif;letter-spacing:.15em;color:#4f7cff;text-transform:uppercase}
+.box b{font-size:14px;font-weight:600}
+.box a{display:block;margin-top:6px;font-size:13px;color:#2f6bff;text-decoration:none}
+#status{text-align:center;font:700 14px 'Exo 2',sans-serif;letter-spacing:.12em;color:#2f6bff;margin:20px 0 14px;text-transform:uppercase}
+label{font:600 12px 'Exo 2',sans-serif;letter-spacing:.15em;color:#5d6b8a;text-transform:uppercase}
+input{display:block;width:100%;margin:8px 0;padding:22px;border:1.5px solid #cfdcf6;border-radius:20px;font:600 28px 'Exo 2',sans-serif;letter-spacing:.5em;text-align:center;color:#1e2a4a;background:#f9fbff;outline:none}
+input:focus{border-color:#7a5cff}
+input:disabled{opacity:.5}
+.hint{text-align:center;font-size:13px;color:#5d6b8a;margin:10px 0 0;min-height:20px}
+#who{display:none;text-align:center;margin-top:14px}
+#who h2{margin:0 0 12px;font-size:20px}
+button{border:0;border-radius:16px;padding:14px 30px;font:600 15px 'Poppins',sans-serif;color:#fff;background:linear-gradient(90deg,#10b8ff,#7a5cff);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.ok{color:#0a9d6a!important;font-weight:600}.err{color:#d6336c!important}
+footer{margin-top:28px;text-align:center;font-size:12px;color:#5d6b8a;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="logo"><img src="logo.png" alt="PT Indonesia Juara Semesta dan Nurul Fikri"></div>
+<div class="badge">● ABSENSI ONLINE</div>
+<h1 id="judul">KONFIRMASI KEHADIRAN</h1>
+<p class="sub" id="subjudul">&nbsp;</p>
+
+<div class="card">
+  <div class="info">
+    <div class="box"><small>Hari / Tanggal</small><b id="tgl">…</b></div>
+    <div class="box"><small>Pukul</small><b id="jam">…</b></div>
+    <div class="box"><small>Tempat</small><b id="tempat">…</b><a id="peta" href="#" target="_blank" rel="noopener" hidden>Lihat peta →</a></div>
+  </div>
+  <div id="status">Memuat…</div>
+  <label for="nopeg">Masukkan Nomor Pegawai (NOPEG)</label>
+  <input id="nopeg" inputmode="numeric" maxlength="6" placeholder="······" autocomplete="off" disabled>
+  <p class="hint" id="hint">Ketik 6 digit nopeg, nama Anda akan muncul otomatis.</p>
+  <div id="who"><h2 id="nama"></h2><button id="kirim">Konfirmasi Hadir</button></div>
+</div>
+
+<footer>Mohon hadir tepat waktu.<br><span id="foot">PT Indonesia Juara Semesta · Divisi SDM</span></footer>
+
+<script>
+// GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
+const API = "https://script.google.com/macros/s/AKfycbzhR7Hf89j3qcVZhtTT3sf6bi5qoh-sa_3mtmKejz5c_snoOZ9JgqOwZvpVC7J1if6k/exec";
+
+const $ = id => document.getElementById(id);
+const labels = {BELUM_DIMULAI:"Presensi belum dibuka", BUKA:"Presensi dibuka", SELESAI:"Acara telah selesai"};
+let open = false;
+
+function setHint(t, cls){ const h=$("hint"); h.textContent=t; h.className="hint "+(cls||""); }
+
+async function call(params){
+  const r = await fetch(API + "?" + new URLSearchParams(params));
+  return r.json();
+}
+
+async function init(){
+  try{
+    const d = await call({});
+    $("judul").textContent = (d.judul || "Konfirmasi Kehadiran").toUpperCase();
+    $("subjudul").textContent = d.subjudul || "";
+    $("tgl").textContent = d.label_tanggal;
+    $("jam").textContent = d.mulai + " - " + d.selesai + " WIB";
+    $("tempat").textContent = d.tempat;
+    if(d.link_peta){ $("peta").href = d.link_peta; $("peta").hidden = false; }
+    if(d.footer) $("foot").textContent = d.footer;
+    $("status").textContent = labels[d.status];
+    open = d.status === "BUKA";
+    $("nopeg").disabled = !open;
+    if(open) $("nopeg").focus();
+  }catch(e){
+    $("status").textContent = "Gagal memuat data"; setHint("Periksa URL Apps Script / koneksi.", "err");
+  }
+}
+
+$("nopeg").addEventListener("input", async e => {
+  const v = e.target.value = e.target.value.replace(/\D/g, "");
+  $("who").style.display = "none";
+  if(v.length < 6){ setHint("Ketik 6 digit nopeg, nama Anda akan muncul otomatis."); return; }
+  setHint("Mencari…");
+  try{
+    const d = await call({nopeg: v});
+    if(!d.nama){ setHint("Nopeg tidak terdaftar.", "err"); return; }
+    if(d.sudah){ setHint(d.nama + " sudah tercatat hadir ✓", "ok"); return; }
+    setHint("");
+    $("nama").textContent = d.nama;
+    $("kirim").disabled = false;
+    $("who").style.display = "block";
+  }catch(err){ setHint("Gagal terhubung, coba lagi.", "err"); }
+});
+
+$("kirim").addEventListener("click", async () => {
+  const b = $("kirim"); b.disabled = true; b.textContent = "Mengirim…";
+  try{
+    // text/plain agar tidak memicu preflight CORS di Apps Script
+    const r = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({nopeg: $("nopeg").value})});
+    const d = await r.json();
+    $("who").style.display = "none";
+    setHint(d.ok ? "Terima kasih, " + d.nama + ". Kehadiran Anda tercatat ✓" : (d.error || "Gagal"), d.ok ? "ok" : "err");
+    if(d.ok) $("nopeg").disabled = true;
+  }catch(err){ setHint("Gagal mengirim, coba lagi.", "err"); b.disabled = false; }
+  b.textContent = "Konfirmasi Hadir";
+});
+
+init();
+</script>
+</body>
+</html>
