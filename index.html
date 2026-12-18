@@ -125,7 +125,7 @@ footer{margin-top:28px;text-align:center;font-size:12px;color:var(--mut);line-he
 <script>
 const $ = id => document.getElementById(id);
 const call = async p => (await fetch(API + "?" + new URLSearchParams(p))).json();
-const labels = {BELUM_DIMULAI:"Presensi belum dibuka", BUKA:"Presensi dibuka", SELESAI:"Acara telah selesai"};
+const labels = {BELUM_DIMULAI:"Konfirmasi belum dibuka", BUKA:"Konfirmasi dibuka", SELESAI:"Konfirmasi telah ditutup"};
 const setHint = (t, c) => { const h = $("hint"); h.textContent = t; h.className = "hint " + (c || ""); };
 
 // Efek cahaya mengikuti kursor + kemiringan 3D halus pada kartu
@@ -172,7 +172,7 @@ async function init() {
     $("judul").textContent = (d.judul || "Konfirmasi Kehadiran").toUpperCase();
     $("subjudul").textContent = d.subjudul || "";
     $("tgl").textContent = d.label_tanggal;
-    $("jam").textContent = d.mulai + " - " + d.selesai + " WIB";
+    $("jam").textContent = d.jam_kegiatan;
     $("tempat").textContent = d.tempat;
     if (d.link_peta) { $("peta").href = d.link_peta; $("peta").hidden = false; }
     if (d.footer) $("foot").textContent = d.footer;
