@@ -75,6 +75,12 @@ button{position:relative;overflow:hidden;border:0;border-radius:16px;padding:14p
 button:hover:not(:disabled){transform:translateY(-2px);background-position:100% 0;box-shadow:0 16px 32px rgba(23,105,209,.38)}
 button:active:not(:disabled){transform:scale(.97)}
 button:disabled{opacity:.6;cursor:default}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+button.alt{color:#c2395f;background:#fff;border:1.5px solid #f2b8c9;box-shadow:none}
+button.alt:hover:not(:disabled){background:#fff3f6;box-shadow:0 10px 22px rgba(214,51,108,.18);background-position:0 0}
+button.alt .rp{background:rgba(214,51,108,.25)}
+#done.no circle,#done.no path{stroke:#d98a00}
+#done.no p{color:#b87400}
 .rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:rp .6s ease-out forwards;pointer-events:none}
 @keyframes rp{to{transform:scale(1);opacity:0}}
 
@@ -109,7 +115,7 @@ footer{margin-top:28px;text-align:center;font-size:12px;color:var(--mut);line-he
   <label for="nopeg">Masukkan Nomor Pegawai (NOPEG)</label>
   <input id="nopeg" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="off" disabled>
   <p class="hint" id="hint">Ketik 6 digit nopeg, nama Anda akan muncul otomatis.</p>
-  <div id="who"><div class="av" id="av"></div><h2 id="nama"></h2><button id="kirim">Konfirmasi Hadir</button></div>
+  <div id="who"><div class="av" id="av"></div><h2 id="nama"></h2><div class="actions"><button id="kirim" data-s="Hadir">Konfirmasi Hadir</button><button id="tolak" class="alt" data-s="Tidak Hadir">Tidak Hadir</button></div></div>
   <div id="done"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><path d="M19 33l9 9 17-19"/></svg><p id="donetxt"></p></div>
 </div>
 
@@ -139,12 +145,12 @@ if (matchMedia("(hover:hover)").matches) {
 }
 
 // Riak (ripple) pada tombol
-$("kirim").addEventListener("pointerdown", e => {
+document.querySelectorAll("#who button").forEach(btn => btn.addEventListener("pointerdown", e => {
   const b = e.currentTarget, r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2;
   const d = document.createElement("span"); d.className = "rp";
   d.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
   b.appendChild(d); setTimeout(() => d.remove(), 650);
-});
+}));
 
 function burst() {
   const cols = ["#18a9e8", "#1769d1", "#3fae49", "#8fe3a0", "#ffd24a"];
@@ -185,29 +191,33 @@ $("nopeg").addEventListener("input", async e => {
     const d = await call({nopeg: v});
     if (inp.value !== v) return;
     if (!d.nama) { setHint("Nopeg tidak terdaftar.", "err"); inp.classList.add("shake"); setTimeout(() => inp.classList.remove("shake"), 450); return; }
-    if (d.sudah) { setHint(d.nama + " sudah tercatat hadir ✓", "ok"); return; }
+    if (d.sudah) { setHint(d.nama + " sudah tercatat: " + d.tercatat + " ✓", "ok"); return; }
     setHint("");
     $("nama").textContent = d.nama;
     $("av").textContent = d.nama.trim()[0].toUpperCase();
-    $("kirim").disabled = false;
+    document.querySelectorAll("#who button").forEach(x => x.disabled = false);
     $("who").classList.add("show");
   } catch (err) { setHint("Gagal terhubung, coba lagi.", "err"); }
 });
 
-$("kirim").addEventListener("click", async () => {
-  const b = $("kirim"); b.disabled = true; b.firstChild.textContent = "Mengirim…";
+document.querySelectorAll("#who button").forEach(b => b.addEventListener("click", async () => {
+  const btns = document.querySelectorAll("#who button"), st = b.dataset.s, old = b.firstChild.textContent;
+  btns.forEach(x => x.disabled = true); b.firstChild.textContent = "Mengirim…";
   try {
     // text/plain agar tidak memicu preflight CORS di Apps Script
-    const r = await fetch(API, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({nopeg: $("nopeg").value})});
+    const r = await fetch(API, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({nopeg: $("nopeg").value, status: st})});
     const d = await r.json();
     if (d.ok) {
+      const hadir = st === "Hadir";
       $("who").classList.remove("show"); setHint(""); $("nopeg").disabled = true;
-      $("donetxt").textContent = "Terima kasih, " + d.nama + ". Kehadiran Anda tercatat.";
-      $("done").classList.add("show"); burst();
-    } else { setHint(d.error || "Gagal", "err"); b.disabled = false; }
-  } catch (err) { setHint("Gagal mengirim, coba lagi.", "err"); b.disabled = false; }
-  b.firstChild.textContent = "Konfirmasi Hadir";
-});
+      $("done").querySelector("path").setAttribute("d", hadir ? "M19 33l9 9 17-19" : "M22 22l20 20M42 22L22 42");
+      $("done").className = hadir ? "show" : "show no";
+      $("donetxt").textContent = "Terima kasih, " + d.nama + ". " + (hadir ? "Kehadiran Anda tercatat." : "Ketidakhadiran Anda sudah tercatat.");
+      if (hadir) burst();
+    } else { setHint(d.error || "Gagal", "err"); btns.forEach(x => x.disabled = false); }
+  } catch (err) { setHint("Gagal mengirim, coba lagi.", "err"); btns.forEach(x => x.disabled = false); }
+  b.firstChild.textContent = old;
+}));
 
 init();
 </script>
