@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1769d1">
-<title>Konfirmasi Kehadiran</title>
+<title>Registrasi Kehadiran</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="shortcut icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -34,7 +34,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;background-image:linea
 
 h1{font:800 clamp(26px,6.4vw,54px) 'Orbitron',sans-serif;margin:18px 0 8px;text-align:center;background:linear-gradient(90deg,#18a9e8,#1769d1,#3fae49,#18a9e8);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 7s linear infinite}
 @keyframes shift{to{background-position:250% 0}}
-.sub{color:var(--mut);font-size:14px;text-align:center;margin:0 0 24px;min-height:21px}
+.sub{color:var(--mut);font-size:20px;text-align:center;margin:0 0 24px;min-height:21px}
 
 .card{position:relative;width:100%;max-width:720px;border:1.5px solid transparent;border-radius:28px;padding:22px;background:linear-gradient(#fbfdff,#fbfdff) padding-box,linear-gradient(135deg,#18a9e8,#3fae49 55%,#1769d1) border-box;box-shadow:0 24px 60px rgba(23,105,209,.18),0 0 0 6px rgba(24,169,232,.06);transition:transform .25s ease-out;will-change:transform}
 .spot{position:relative;overflow:hidden}
@@ -102,7 +102,7 @@ footer{margin-top:28px;text-align:center;font-size:12px;color:var(--mut);line-he
 
 <div class="logo rise" style="--i:0"><img src="logo.png" alt="PT Indonesia Juara Semesta dan Nurul Fikri"></div>
 <div class="badge rise" style="--i:1"><span class="dot"></span>ABSENSI ONLINE</div>
-<h1 class="rise" style="--i:2" id="judul">KONFIRMASI KEHADIRAN</h1>
+<h1 class="rise" style="--i:2" id="judul">REGISTRASI KEHADIRAN</h1>
 <p class="sub rise" style="--i:3" id="subjudul"></p>
 
 <div class="card spot rise" style="--i:4" id="card">
@@ -169,7 +169,7 @@ async function init() {
   if (typeof API === "undefined" || API.includes("PASTE_")) { $("status").textContent = "URL Apps Script belum diisi"; setHint("Edit config.js lalu isi URL Web App.", "err"); return; }
   try {
     const d = await call({});
-    $("judul").textContent = (d.judul || "Konfirmasi Kehadiran").toUpperCase();
+    $("judul").textContent = (d.judul || "Registrasi Kehadiran").toUpperCase();
     $("subjudul").textContent = d.subjudul || "";
     $("tgl").textContent = d.label_tanggal;
     $("jam").textContent = d.jam_kegiatan;
